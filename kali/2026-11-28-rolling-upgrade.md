@@ -56,6 +56,7 @@ sudo reboot
   ```bash
   uname -r
   ```
+  * **Output:** `7.2.15+kali-amd64`
 
 ---
 
@@ -73,5 +74,6 @@ sudo apt clean
 ## Summary & Outcome
 * **Target Host:** `<kali-vm>` (Kali Linux rolling release, hypervisor guest)
 * **Access Method:** LAN-isolated OpenSSH (`TCP/22` blocked externally at perimeter firewall)
+* **Active Kernel Release:** `7.2.15+kali-amd64`
 * **Orphaned Packages Removed:** `39` superseded packages purged via `apt autoremove -y`
 * **Post-Maintenance Status:** Up to date, verified clean reboot/kernel and cache state, and ready for authorized security validation and DFIR exercises.
