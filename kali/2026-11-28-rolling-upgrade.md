@@ -67,7 +67,19 @@ Purged cached `.deb` installation archives from `/var/cache/apt/archives` to rec
 sudo apt clean
 ```
 
-* **Verification:** Returned cleanly to the shell prompt with the local package archive cache cleared.
+* **Execution Behavior:** `apt clean` runs silently upon success and returns directly to a blank shell prompt (`user@host:~$`) with zero text output.
+
+---
+
+## Step 6: Verify Local Package Cache Footprint
+Because `sudo apt clean` exits silently without printing confirmation, an explicit disk-usage check was executed against `/var/cache/apt/archives` to empirically validate that all downloaded `.deb` installers were purged. Elevated privileges (`sudo`) are required so `du` can traverse the root-owned `partial/` staging subdirectory without throwing `Permission denied`:
+
+```bash
+sudo du -sh /var/cache/apt/archives
+```
+
+* **Output:** `84K	/var/cache/apt/archives`
+* **Verification:** Confirms only directory metadata and the empty `partial/` staging directory remain, with zero residual `.deb` package archives consuming disk space.
 
 ---
 
@@ -76,4 +88,5 @@ sudo apt clean
 * **Access Method:** LAN-isolated OpenSSH (`TCP/22` blocked externally at perimeter firewall)
 * **Active Kernel Release:** `7.2.15+kali-amd64`
 * **Orphaned Packages Removed:** `39` superseded packages purged via `apt autoremove -y`
+* **Local Archive Footprint:** Reduced to `84K` (`sudo du -sh /var/cache/apt/archives`)
 * **Post-Maintenance Status:** Up to date, verified clean reboot/kernel and cache state, and ready for authorized security validation and DFIR exercises.
