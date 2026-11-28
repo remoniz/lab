@@ -1,20 +1,24 @@
-# Security Testing & Forensics Workbench (`<kali-vm>`)
+# Security Assessment & Penetration Testing Workbench (`<kali-vm>`)
 
-## Purpose & Architectural Rationale
-This directory documents the deployment, hardening, and operational maintenance of an isolated Kali Linux virtual machine hosted on the internal Proxmox VE hypervisor. 
+> **Live Baseline Snapshot:** Auto-generated via LAN SSH telemetry on `2026-11-28 23:47 UTC`
 
-Maintaining a dedicated offensive security and Digital Forensics & Incident Response (DFIR) workbench supports continuous hands-on skill development while enabling authorized, white-hat security validation against self-hosted lab infrastructure before services are exposed or modified.
+## Executive Overview & Operational Role
+This directory documents the configuration, rolling-release patch hygiene, and defensive/offensive security tooling of an isolated Kali Linux workstation (`<kali-vm>`) running on the internal Proxmox VE hypervisor.
 
-### Primary Lab Use Cases
-* **Vulnerability Assessment & Attack Surface Validation:** Scanning internal lab guests (`<webstore-vm>`, `<ai-vm>`) using tools such as Nmap, Nikto, and OWASP ZAP to audit open ports, verify firewall rules, and validate web application hardening prior to deployment.
-* **Authorized Penetration Testing & Control Verification:** Simulating reconnaissance, enumeration, and exploitation in an isolated environment to confirm that hardening baselines (CIS Benchmarks / DISA STIGs) and Web Application Firewall (WAF) / rate-limiting rules actively block unauthorized access.
-* **Digital Forensics & Incident Response (DFIR):** Analyzing disk images, memory captures, network packet traces (`Wireshark` / `tcpdump`), and suspicious artifacts on a dedicated platform segregated from production workloads.
-* **Continuous Defensive Readiness:** Maintaining practical fluency with adversary tradecraft (mapped to **MITRE ATT&CK**) so defensive architecture, log auditing, and compliance engineering remain grounded in real-world intrusion mechanics.
+Maintained alongside `<webstore-vm>` and `<ai-vm>`, this node supports internal vulnerability validation, web application security testing, network reconnaissance, and defensive baseline verification across the lab environment.
 
 ---
 
-## Network Isolation & Access Hardening
-* **Perimeter Isolation:** Hosted on an internal LAN segment behind a perimeter firewall that blocks inbound SSH (`TCP/22`) from external networks by default.
-* **Hardened Remote Access Posture:** Per Kali Linux security defaults, OpenSSH (`ssh.service`) is disabled out of the box. Because browser-based `noVNC` consoles restrict native clipboard operations during multi-step maintenance, SSH is enabled strictly for LAN-isolated administrative sessions:
-  ```bash
-  sudo systemctl enable --now ssh
+## System & Security Baseline (Auto-Audited)
+* **Operating System:** `/bin/sh: 1: Syntax error: Unterminated quoted string`
+* **Active Kernel:** `7.2.15+kali-amd64`
+* **Remote Administration:** OpenSSH (`ssh.service` — `active`), restricted strictly to internal management LAN traffic with perimeter firewall rules blocking all external inbound access.
+* **Session Resilience:** Configured with `tmux` for persistent administrative shells across transient client disconnects.
+* **Package Cache Footprint:** `84K	/var/cache/apt/archives` (`/var/cache/apt/archives` purged post-upgrade via `apt autoremove` and `apt clean`).
+* **Centralized GitOps Telemetry:** Audited remotely from `<ai-vm>` over key-authenticated LAN SSH (`IdentitiesOnly yes`) with automated hostname and IP sanitization prior to repository commits.
+
+---
+
+## Maintenance & Upgrade Logs
+* [`2026-11-28-rolling-upgrade.md`](./2026-11-28-rolling-upgrade.md) — Full rolling-release `apt full-upgrade`, kernel `7.2.15+kali-amd64` transition, 39-package dependency purge, and local package cache verification.
+* [`tmux-session-persistence.md`](./tmux-session-persistence.md) — Terminal multiplexer deployment for disconnect-resistant remote administration.
