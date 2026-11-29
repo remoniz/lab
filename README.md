@@ -1,6 +1,6 @@
 # Homelab & Infrastructure Runbooks
 
-> **Repository Status:** Live multi-node telemetry synchronized on `2026-11-29 00:59 UTC`
+> **Repository Status:** Live multi-node telemetry synchronized on `2026-11-29 01:00 UTC`
 
 Technical documentation, security patch logs, SQL maintenance runbooks, and systems administration workflows covering Proxmox VE virtualization, Ubuntu Pro LTS / Kali Linux administration, local LLM automation, and high-volume WooCommerce catalog operations.
 
@@ -12,6 +12,7 @@ Technical documentation, security patch logs, SQL maintenance runbooks, and syst
 Ubuntu Pro LTS host running native Ollama (`llama3.1:latest`), Open WebUI, n8n workflow orchestration, and centralized GitOps telemetry.
 
 * **Node Overview & Live Baseline:** [`AI Server/README.md`](./AI%20Server/README.md)
+* **AI Inference & Automation Stack Upgrade (`<ai-vm>`):** [`AI Server/ai_upgrade.md`](./AI%20Server/ai_upgrade.md)
 
 ### [Production E-Commerce Storefront (`<webstore-vm>`)](./webstore/README.md)
 Self-hosted WordPress/WooCommerce storefront managing 27,185+ comic book SKUs for C&M Merchandise on Apache and MariaDB.
