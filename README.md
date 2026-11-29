@@ -1,6 +1,6 @@
 # Homelab & Infrastructure Runbooks
 
-> **Repository Status:** Live multi-node telemetry synchronized on `2026-11-29 01:00 UTC`
+> **Repository Status:** Live multi-node telemetry synchronized on `2026-11-29 04:20 UTC`
 
 Technical documentation, security patch logs, SQL maintenance runbooks, and systems administration workflows covering Proxmox VE virtualization, Ubuntu Pro LTS / Kali Linux administration, local LLM automation, and high-volume WooCommerce catalog operations.
 
@@ -20,6 +20,7 @@ Self-hosted WordPress/WooCommerce storefront managing 27,185+ comic book SKUs fo
 * **Node Overview & Live Baseline:** [`webstore/README.md`](./webstore/README.md)
 * **Master Catalog Import Completion & Security Patch Audit (`<webstore-vm>`):** [`webstore/2026-11-28-catalog-import-and-patch-audit.md`](./webstore/2026-11-28-catalog-import-and-patch-audit.md)
 * **Terminal Session Persistence with `tmux` (`<webstore-vm>`):** [`webstore/tmux-session-persistence.md`](./webstore/tmux-session-persistence.md)
+* **Runbook: WooCommerce REST API Header Auth & n8n + Ollama Staging Pipeline:** [`webstore/woocommerce-rest-api-header-auth-pipeline.md`](./webstore/woocommerce-rest-api-header-auth-pipeline.md)
 
 ### [Security Assessment & Penetration Testing Workbench (`<kali-vm>`)](./kali/README.md)
 Isolated Kali Linux rolling-release workstation for vulnerability validation, web app testing, and defensive baseline checks.
