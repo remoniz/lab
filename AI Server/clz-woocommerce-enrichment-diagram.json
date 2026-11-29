@@ -1,0 +1,362 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a5edc3f2-7577-4143-bc1b-cbc2fb9f1b99",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 100,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.wooCommerce",
+      "typeVersion": 1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "837ddc63-5694-4e82-87eb-6d9aec98a12e",
+      "name": "Get many products",
+      "credentials": {
+        "wooCommerceApi": {
+          "id": "o1761pQU8RbYYZ00",
+          "name": "WooCommerce account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "50522186-5084-4eef-904f-34851e1fea48",
+              "leftValue": "={{ ($json.description || '').replace(/<[^>]*>/g, '').replace(/&nbsp;|\\u00a0/gi, '').trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "e0eb635e-9ba4-4f3c-b6e5-503e351a62d3",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "jsCode": "const products = $('Filter').all();\nconst items = $input.all();\n\nreturn items.map((item, idx) => {\n  const product = products[idx]?.json || {};\n  const comicName = product.name || '';\n  const wikitext = item.json?.parse?.wikitext?.['*'] || '';\n\n  const getField = (fieldName) => {\n    const regex = new RegExp(`\\\\|\\\\s*${fieldName}\\\\s*=\\\\s*([\\\\s\\\\S]*?)(?=\\\\n\\\\s*\\\\||\\\\n\\\\s*\\\\}\\\\})`, 'i');\n    const match = wikitext.match(regex);\n    if (!match) return '';\n    return match[1]\n      .replace(/\\[\\[(?:[^|\\]]*\\|)?([^\\]]+)\\]\\]/g, '$1')\n      .replace(/\\{\\{[^}]+\\}\\}/g, '')\n      .replace(/'''?/g, '')\n      .replace(/<[^>]+>/g, '')\n      .replace(/\\s+/g, ' ')\n      .trim();\n  };\n\n  const storyTitle = getField('StoryTitle1');\n  const storyArc = getField('StoryArc1');\n  const synopsis = getField('Synopsis1');\n  const solicit = getField('Solicit');\n  const notes = getField('Notes');\n\n  // Extract original cover price from Fandom infobox fields\n  const rawCoverPrice = getField('OriginalPrice') || getField('CoverPrice') || getField('Price') || '';\n  const cleanCoverPrice = (rawCoverPrice.match(/\\$?\\s*([0-9]+(?:\\.[0-9]{2})?)/) || [])[1] || '';\n\n  const parts = [];\n  if (storyTitle) parts.push(`Story Title: ${storyTitle}`);\n  if (storyArc) parts.push(`Story Arc: ${storyArc}`);\n  if (synopsis) parts.push(`Synopsis: ${synopsis}`);\n  if (solicit) parts.push(`Solicitation: ${solicit}`);\n  if (notes) parts.push(`Notes: ${notes}`);\n\n  const verifiedData = parts.length\n    ? parts.join('\\n')\n    : 'No detailed issue summary found in wiki database. Use only verified title/series context without inventing plot details.';\n\n  return {\n    json: {\n      product_id: product.id || '',\n      sku: product.sku || '',\n      comic_name: comicName,\n      cover_price: cleanCoverPrice,\n      verified_data: verifiedData\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "2565072e-f38c-4364-9817-fa659eb8a2e7",
+      "name": "Wiki Parser"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "llama3.1:latest",
+          "mode": "list",
+          "cachedResultName": "llama3.1:latest"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Write a product description for C&M Merchandise for the comic book listed below using the verified comic database data provided.\n\nStrict Rules:\n1. Start the description with the issue's actual interior Story Title (including the crossover or story arc part if it is part of one) wrapped in HTML <strong> tags, followed by a space and the plot synopsis.\n2. If no distinct interior story title appears in the Verified Issue Data, use ONLY the Comic Book's series title and issue number inside the <strong> tags (e.g., <strong>X-Men: Declassified #1</strong>). NEVER invent a story title or copy an example title.\n3. Focus strictly on the actual storyline, premise, main characters (including real names when known), central conflict, and key issue significance (such as first appearances or major debuts).\n4. Keep it spoiler-free—do NOT reveal final pages, endings, or major twists.\n5. NEVER mention grading numbers (e.g., 9.4, 9.8), condition terms (Near Mint, CGC, slabbed), publisher hype (\"a must-have for fans\", \"collector's dream\"), or speculative filler (\"might include\").\n6. Use the subject's well-known public or stage name (e.g., \"Charlie Cox\" instead of \"Charlie Thomas Cox\").\n7. If the comic is a biographical title (such as Fame, Tribute, Orbit, or Political Power), explicitly frame the synopsis as a biographical comic book chronicling the subject's life, career, and notable roles (such as portraying Daredevil), rather than reading like a raw encyclopedia bio.\n\nComic Book: {{ $json.comic_name.replace(/\\b(CGC|PSA|CBCS|NM|VF|FN|VG|GD|FR|PR|\\d+\\.\\d+)\\b/gi, '').replace(/\\s+/g, ' ').trim() }}\n\nVerified Issue Data:\n{{ $json.verified_data }}\n\nReturn ONLY a valid JSON object in this exact format:\n{\n  \"proposed_description\": \"<strong>Story Title or Series #Issue</strong> Plot synopsis here.\"\n}\n"
+            }
+          ]
+        },
+        "simplify": false,
+        "options": {
+          "format": "json"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.ollama",
+      "typeVersion": 1,
+      "position": [
+        1328,
+        0
+      ],
+      "id": "2ec62040-8a76-4c5a-9812-91fab2c3c662",
+      "name": "Ollama Synopsis",
+      "credentials": {
+        "ollamaApi": {
+          "id": "igtFEGJz3k1QgOPx",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ /x-men|spider-man|avengers|wolverine|deadpool|venom|carnage|captain america|fantastic four|daredevil|thor|hulk|iron man|conan/i.test($('Filter').item.json.name) ? 'https://marvel.fandom.com/api.php' : /batman|superman|wonder woman|flash|green lantern|green arrow|justice league|teen titans|spectre|action comics/i.test($('Filter').item.json.name) ? 'https://dc.fandom.com/api.php' : 'https://en.wikipedia.org/w/api.php' }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "action",
+              "value": "parse"
+            },
+            {
+              "name": "prop",
+              "value": "wikitext"
+            },
+            {
+              "name": "format",
+              "value": "json"
+            },
+            {
+              "name": "pageid",
+              "value": "={{ $json.query?.search?.[0]?.pageid || '' }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "CandMMerchandiseCatalog/1.0"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        896,
+        0
+      ],
+      "id": "3d3e37f4-dc7e-4c39-af97-13bc8fd99ae4",
+      "name": "Wiki Fetch",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "url": "={{ /x-men|spider-man|avengers|wolverine|deadpool|venom|carnage|captain america|fantastic four|daredevil|thor|hulk|iron man|conan/i.test($json.name) ? 'https://marvel.fandom.com/api.php' : /batman|superman|wonder woman|flash|green lantern|green arrow|justice league|teen titans|spectre|action comics/i.test($json.name) ? 'https://dc.fandom.com/api.php' : 'https://en.wikipedia.org/w/api.php' }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "action",
+              "value": "query"
+            },
+            {
+              "name": "list",
+              "value": "search"
+            },
+            {
+              "name": "srlimit",
+              "value": "1"
+            },
+            {
+              "name": "format",
+              "value": "json"
+            },
+            {
+              "name": "srsearch",
+              "value": "={{ /x-men|spider-man|avengers|wolverine|deadpool|venom|carnage|captain america|fantastic four|daredevil|thor|hulk|iron man|conan|batman|superman|wonder woman|flash|green lantern|green arrow|justice league|teen titans|spectre|action comics/i.test($json.name) ? (() => { const vol = ($json.name.match(/Vol\\.\\s*(\\d+)/i) || ['', '1'])[1]; const num = ($json.name.match(/#\\s*(\\d+)/) || ['', '1'])[1]; const base = $json.name.replace(/,\\s*Vol\\.\\s*\\d+/i, '').replace(/\\[[^\\]]+\\]/g, '').replace(/#.*$/, '').replace(/\\(\\d{4}\\).*$/i, '').replace(/[-–]\\s*$/, '').trim(); return `\"${base} Vol ${vol} ${num}\"`; })() : $json.name.replace(/^[^:]+:\\s*/, '').replace(/#.*$/, '').replace(/\\(\\d{4}\\).*$/i, '').replace(/[-–]\\s*$/, '').trim() }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "CandMMerchandiseCatalog/1.0"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1500
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "7fce10a1-73d3-4434-a9ac-ec2c3c5d5215",
+      "name": "Wiki Search"
+    },
+    {
+      "parameters": {
+        "jsCode": "const products = $('Filter').all();\nconst aiOutputs = $input.all();\n\nreturn products.map((prod, index) => {\n  const p = prod.json;\n  const rawText = aiOutputs[index]?.json?.message?.content || \"\";\n  \n  let parsed = {};\n  const startObj = rawText.indexOf('{');\n  const endObj = rawText.lastIndexOf('}') + 1;\n  \n  if (startObj !== -1 && endObj > startObj) {\n    try {\n      parsed = JSON.parse(rawText.substring(startObj, endObj));\n    } catch (e) {\n      parsed = { proposed_description: rawText.trim() };\n    }\n  } else {\n    parsed = { proposed_description: rawText.trim() };\n  }\n\n  return {\n    json: {\n      id: p.id,\n      sku: p.sku || '',\n      name: p.name || '',\n      current_description: p.description || '',\n      proposed_description: parsed.proposed_description || '',\n      approved: 'N'\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        32,
+        224
+      ],
+      "id": "0d8f2ff7-ee13-4123-82fa-f96aa7e48e66",
+      "name": "Map Descriptions"
+    },
+    {
+      "parameters": {
+        "jsCode": "const products = $('Filter').all();\nconst wikiItems = $('Wiki Parser').all();\nconst items = $input.all();\n\nconst parseCurrency = (val) => {\n  if (val === null || val === undefined || val === '') return 0;\n  const num = parseFloat(String(val).replace(/[^0-9.]/g, ''));\n  return isNaN(num) ? 0 : num;\n};\n\nconst rows = items.map((item, idx) => {\n  const product = products[idx]?.json || {};\n  const wiki = wikiItems[idx]?.json || {};\n  const rawContent = item.json.proposed_description || item.json.message?.content || item.json.response || '';\n\n  let description = '';\n  try {\n    const cleanedJson = rawContent.replace(/```json|```/gi, '').trim();\n    description = JSON.parse(cleanedJson).proposed_description || cleanedJson;\n  } catch (e) {\n    description = rawContent;\n  }\n  description = description.replace(/<strong>/gi, '<b>').replace(/<\\/strong>/gi, '</b>').trim();\n\n  const currentPrice = parseCurrency(product.regular_price || product.price);\n  const isEmpty = !product.regular_price && !product.price;\n\n  const meta = product.meta_data || [];\n  const costMeta = meta.find(m => /^_?price_purchased$/i.test(m.key) && parseCurrency(m.value) > 0 && parseCurrency(m.value) < 500);\n  const valMeta = meta.find(m => /^(_?clz_market_value|_?market_value|overstreet_value)$/i.test(m.key) && parseCurrency(m.value) > 0 && parseCurrency(m.value) < 5000);\n  const origMeta = meta.find(m => /^(_?clz_cover_price|_?cover_price|_?original_price)$/i.test(m.key) && parseCurrency(m.value) > 0 && parseCurrency(m.value) < 100);\n\n  const yourCost = costMeta ? parseCurrency(costMeta.value) : 0;\n  const clzValue = valMeta ? parseCurrency(valMeta.value) : 0;\n  const wikiCover = parseCurrency(wiki.cover_price);\n  const metaCover = origMeta ? parseCurrency(origMeta.value) : 0;\n  const originalPrice = metaCover || wikiCover;\n\n  let suggestedPrice = currentPrice;\n  let priceSource = 'Existing Woo Price';\n\n  if (isEmpty) {\n    const costTarget = yourCost > 0 ? Math.ceil(yourCost * 1.5) : 0;\n    const candidates = [\n      { val: clzValue, label: `CLZ Value ($${clzValue.toFixed(2)})` },\n      { val: costTarget, label: `1.5x Your Cost ($${yourCost.toFixed(2)})` },\n      { val: originalPrice, label: `Original Price ($${originalPrice.toFixed(2)})` },\n      { val: 4.00, label: '$4.00 Minimum Floor' }\n    ];\n    const best = candidates.reduce((a, b) => (b.val > a.val ? b : a));\n    suggestedPrice = best.val;\n    priceSource = best.label;\n  }\n\n  const searchQuery = encodeURIComponent(\n    (product.name || '')\n      .replace(/\\(\\d{4}\\).*$/i, '')\n      .replace(/,\\s*Vol\\.\\s*\\d+/i, '')\n      .replace(/#\\s*(\\d+)[A-Za-z0-9-]*/g, '#$1')\n      .replace(/[-\\u2013]\\s*$/, '')\n      .trim()\n  );\n  const ebaySoldUrl = `https://www.ebay.com/sch/i.html?_nkw=${searchQuery}&_sacat=259104&LH_Sold=1&LH_Complete=1`;\n\n  return {\n    product_id: product.id || '',\n    sku: product.sku || '',\n    product_name: product.name || '',\n    is_empty: isEmpty,\n    current_price_display: isEmpty ? 'EMPTY' : `$${currentPrice.toFixed(2)}`,\n    your_cost: yourCost > 0 ? `$${yourCost.toFixed(2)}` : '-',\n    clz_value_empty: clzValue <= 0,\n    clz_value: clzValue > 0 ? `$${clzValue.toFixed(2)}` : 'EMPTY',\n    original_price: originalPrice > 0 ? `$${originalPrice.toFixed(2)}` : '-',\n    suggested_price: suggestedPrice.toFixed(2),\n    price_source: priceSource,\n    ebay_sold_url: ebaySoldUrl,\n    proposed_description: description\n  };\n});\n\nconst escapeHtml = (str) => str\n  .replace(/&/g, '&amp;')\n  .replace(/</g, '&lt;')\n  .replace(/>/g, '&gt;')\n  .replace(/\"/g, '&quot;');\n\nconst tableRowsHtml = rows.map((r, i) => `\n  <tr data-id=\"${r.product_id}\">\n    <td><strong>${r.product_id}</strong><br><small>${r.sku}</small></td>\n    <td>\n      ${r.product_name}<br>\n      <a href=\"${r.ebay_sold_url}\" target=\"_blank\" rel=\"noopener\"\n         style=\"display:inline-block;margin-top:6px;font-size:0.8em;color:#2563eb;text-decoration:none;font-weight:600;\">\n        &#8599; Check eBay Sold Comps\n      </a>\n    </td>\n    <td style=\"font-size:0.86em;\">\n      <div><strong>Woo Price:</strong> <span style=\"color:${r.is_empty ? '#d9534f' : '#2e7d32'};font-weight:bold;\">${r.current_price_display}</span></div>\n      <div><strong>Your Cost:</strong> ${r.your_cost}</div>\n      <div><strong>CLZ Value:</strong> <span style=\"color:${r.clz_value_empty ? '#d9534f' : '#2e7d32'};font-weight:bold;\">${r.clz_value}</span></div>\n      <div><strong>Original Price:</strong> ${r.original_price}</div>\n    </td>\n    <td>\n      $<input type=\"number\" class=\"price-input\" step=\"0.01\" min=\"4.00\"\n        value=\"${r.suggested_price}\"\n        style=\"width:88px;padding:4px;font-weight:bold;border:2px solid ${r.is_empty ? '#d9534f' : '#2e7d32'};\" />\n      <div style=\"font-size:0.78em;color:#475569;margin-top:4px;\">${r.price_source}</div>\n    </td>\n    <td>\n      <div id=\"preview-${i}\" style=\"background:#f1f5f9;padding:8px;border-radius:4px;margin-bottom:6px;font-size:0.92em;\">\n        ${r.proposed_description}\n      </div>\n      <textarea id=\"raw-${i}\" rows=\"3\" oninput=\"document.getElementById('preview-${i}').innerHTML = this.value\"\n        style=\"width:100%;padding:6px;font-family:monospace;font-size:0.85em;\">${escapeHtml(r.proposed_description)}</textarea>\n      <button type=\"button\" onclick=\"copyForClz(${i}, this)\"\n        style=\"margin-top:4px;background:#2563eb;color:#fff;border:none;padding:5px 10px;border-radius:4px;cursor:pointer;font-size:0.85em;font-weight:600;\">\n        Copy HTML for CLZ\n      </button>\n    </td>\n  </tr>\n`).join('');\n\nconst html = `<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>C&M Merchandise - CLZ Plot & Price Review</title>\n  <style>\n    body { font-family: system-ui, -apple-system, sans-serif; margin: 20px; background: #f8f9fa; color: #222; }\n    h2 { margin-bottom: 6px; }\n    p.sub { color: #555; margin-top: 0; }\n    table { width: 100%; border-collapse: collapse; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }\n    th, td { border: 1px solid #ddd; padding: 10px; text-align: left; vertical-align: top; }\n    th { background: #1e293b; color: #fff; }\n    tr:nth-child(even) { background: #f9fafb; }\n    footer { margin-top: 18px; font-size: 0.9em; color: #555; text-align: center; }\n  </style>\n</head>\n<body>\n  <h2>C&amp;M Merchandise - CLZ Plot &amp; Price Review</h2>\n  <p class=\"sub\">Empty WooCommerce and CLZ values are flagged in red. Suggested prices calculate from <strong>CLZ Value</strong>, <strong>1.5x Your Cost</strong>, <strong>Original Price</strong>, or the <strong>$4.00 floor</strong>.</p>\n  <table>\n    <thead>\n      <tr>\n        <th style=\"width:80px;\">ID / SKU</th>\n        <th style=\"width:230px;\">Comic Book</th>\n        <th style=\"width:155px;\">Price Signals</th>\n        <th style=\"width:130px;\">Suggested ($)</th>\n        <th>Live Preview &amp; Raw CLZ HTML (<code>&lt;b&gt;</code>)</th>\n      </tr>\n    </thead>\n    <tbody>\n      ${tableRowsHtml}\n    </tbody>\n  </table>\n  <footer>C&amp;M Merchandise</footer>\n  <script>\n    function copyForClz(idx, btn) {\n      const textarea = document.getElementById('raw-' + idx);\n      navigator.clipboard.writeText(textarea.value).then(() => {\n        const orig = btn.textContent;\n        btn.textContent = 'Copied with <b> tags!';\n        btn.style.background = '#16a34a';\n        setTimeout(() => {\n          btn.textContent = orig;\n          btn.style.background = '#2563eb';\n        }, 1500);\n      });\n    }\n  <\\/script>\n</body>\n</html>`;\n\nconst binaryData = await this.helpers.prepareBinaryData(\n  Buffer.from(html, 'utf8'),\n  'missing_descriptions_review.html',\n  'text/html'\n);\n\nreturn [\n  {\n    json: { total_items: rows.length },\n    binary: {\n      data: binaryData\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        224
+      ],
+      "id": "15a864de-2ed6-469e-bf14-3bd4f2913c88",
+      "name": "HTML Review Sheet"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get many products",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many products": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Wiki Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wiki Parser": {
+      "main": [
+        [
+          {
+            "node": "Ollama Synopsis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Synopsis": {
+      "main": [
+        [
+          {
+            "node": "Map Descriptions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wiki Fetch": {
+      "main": [
+        [
+          {
+            "node": "Wiki Parser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wiki Search": {
+      "main": [
+        [
+          {
+            "node": "Wiki Fetch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Descriptions": {
+      "main": [
+        [
+          {
+            "node": "HTML Review Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2938d701-610d-41f5-b0db-6a5e4317aaf8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d1ec1e4409632e772fc75a9c17c377a25947d6ddeae0fb4820057b1d09335e4e"
+  },
+  "nodeGroups": [],
+  "id": "QnzexVGlgKoYN2me",
+  "tags": [
+    {
+      "updatedAt": "2026-06-08T04:57:23.292Z",
+      "createdAt": "2026-06-08T04:57:23.292Z",
+      "id": "eSfr4P8XN19b5x6G",
+      "name": "Wordpress work flow"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Production E-Commerce Storefront & Catalog Node (`<webstore-vm>`)
 
-> **Live Baseline Snapshot:** Auto-generated via LAN SSH telemetry on `2026-11-29 21:34 UTC`
+> **Live Baseline Snapshot:** Auto-generated via LAN SSH telemetry on `2026-11-29 22:10 UTC`
 
 ## Executive Overview & Operational Role
 This directory documents the infrastructure baseline, patch management, and high-volume catalog operations of the self-hosted WordPress/WooCommerce storefront (`<webstore-vm>`) running on the internal Proxmox VE hypervisor for **C&M Merchandise**.
