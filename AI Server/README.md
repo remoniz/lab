@@ -1,6 +1,6 @@
 # Local AI Inference & Automation Node (`<ai-vm>`)
 
-> **Live Baseline Snapshot:** Auto-generated via centralized GitOps telemetry on `2026-11-29 21:19 UTC`
+> **Live Baseline Snapshot:** Auto-generated via centralized GitOps telemetry on `2026-11-29 21:25 UTC`
 
 ## Executive Overview & Operational Role
 This directory documents the infrastructure baseline, local Large Language Model (LLM) inference stack, workflow automation services, and GitOps automation controller (`<ai-vm>`) running on the internal Proxmox VE hypervisor.
@@ -21,3 +21,4 @@ This directory documents the infrastructure baseline, local Large Language Model
 
 ## Maintenance & Operations Logs
 * [`ai_upgrade.md`](./ai_upgrade.md) — AI Inference & Automation Stack Upgrade (`<ai-vm>`)
+* [`clz-woocommerce-enrichment-runbook.md`](./clz-woocommerce-enrichment-runbook.md) — Runbook: C&M Merchandise — CLZ & WooCommerce Plot and Pricing Enrichment Workflow
