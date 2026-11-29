@@ -1,6 +1,6 @@
 # Local AI Inference & E-Commerce Automation Node (`<ai-vm>`)
 
-> **Live Baseline Snapshot:** Auto-generated from host telemetry on `2026-11-29 00:27 UTC`
+> **Live Baseline Snapshot:** Auto-generated from host telemetry on `2026-11-29 00:53 UTC`
 
 ## Executive Overview & Project Vision
 This directory documents the architecture, deployment, hardening, and ongoing automation roadmap of a self-hosted Artificial Intelligence and workflow orchestration server running on the internal Proxmox VE hypervisor (`<ai-vm>`).
