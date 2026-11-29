@@ -3,7 +3,7 @@
 ![CLZ & WooCommerce Enrichment Workflow Diagram](./clz-woocommerce-enrichment-diagram.png)
 
 ## 1. Purpose & Architecture
-This n8n workflow runs on a self-hosted Ubuntu AI VM (`candai001`) to inspect WooCommerce comic book products (`candmmerchandise.com`) missing plot descriptions, query public MediaWiki JSON APIs for issue-level metadata, generate spoiler-free synopses with `<b>` tags for CLZ compatibility via local Ollama (`llama3.1:latest`), and output a downloadable HTML review sheet (`missing_descriptions_review.html`).
+This n8n workflow runs on a self-hosted Ubuntu AI VM to inspect WooCommerce comic book products (`candmmerchandise.com`) missing plot descriptions, query public MediaWiki JSON APIs for issue-level metadata, generate spoiler-free synopses with `<b>` tags for CLZ compatibility via local Ollama (`llama3.1:latest`), and output a downloadable HTML review sheet (`missing_descriptions_review.html`).
 
 ### Workflow Node Pipeline
 | Node Name | Node Type | Role |
