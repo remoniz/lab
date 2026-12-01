@@ -1,6 +1,6 @@
 # Production E-Commerce Storefront & Catalog Node (`<webstore-vm>`)
 
-> **Live Baseline Snapshot:** Auto-generated via LAN SSH telemetry on `2026-12-01 17:12 UTC`
+> **Live Baseline Snapshot:** Auto-generated via LAN SSH telemetry on `2026-12-01 17:18 UTC`
 
 ## Executive Overview & Operational Role
 This directory documents the infrastructure baseline, patch management, and high-volume catalog operations of the self-hosted WordPress/WooCommerce storefront (`<webstore-vm>`) running on the internal Proxmox VE hypervisor for **C&M Merchandise**.
@@ -19,6 +19,6 @@ This directory documents the infrastructure baseline, patch management, and high
 
 ## Maintenance & Operations Logs
 * [`2026-11-28-catalog-import-and-patch-audit.md`](./2026-11-28-catalog-import-and-patch-audit.md) — Master Catalog Import Completion & Security Patch Audit (`<webstore-vm>`)
-* [`clz-cover-recovery-and-image-linking.md`](./clz-cover-recovery-and-image-linking.md) — Engineering Runbook: Automated Comic Cover Recovery & WP-CLI Bulk Image Linking
+* [`2026-12-01-clz-cover-recovery-and-image-linking.md`](./2026-12-01-clz-cover-recovery-and-image-linking.md) — Engineering Runbook: Automated Comic Cover Recovery & WP-CLI Bulk Image Linking
 * [`tmux-session-persistence.md`](./tmux-session-persistence.md) — Terminal Session Persistence with `tmux` (`<webstore-vm>`)
 * [`woocommerce-rest-api-header-auth-pipeline.md`](./woocommerce-rest-api-header-auth-pipeline.md) — Runbook: WooCommerce REST API Header Auth & n8n + Ollama Staging Pipeline
