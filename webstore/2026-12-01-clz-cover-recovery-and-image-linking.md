@@ -1,5 +1,7 @@
 # Engineering Runbook: Automated Comic Cover Recovery & WP-CLI Bulk Image Linking
 
+> **Execution Timestamp:** Completed `2026-12-01` (`2,075+` draft SKUs linked & published; `0` drafts remaining)
+
 ## Project Overview & Architecture
 - **Web Server Environment:** Self-hosted Ubuntu VM running WordPress/WooCommerce
 - **Automation & Documentation Environment:** Self-hosted Debian VM running n8n and hosting this `lab` GitHub repository
