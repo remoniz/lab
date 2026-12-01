@@ -1,6 +1,6 @@
 # Security Assessment & Penetration Testing Workbench (`<kali-vm>`)
 
-> **Live Baseline Snapshot:** Auto-generated via LAN SSH telemetry on `2026-11-29 22:18 UTC`
+> **Live Baseline Snapshot:** Auto-generated via LAN SSH telemetry on `2026-12-01 17:01 UTC`
 
 ## Executive Overview & Operational Role
 This directory documents the configuration, rolling-release patch hygiene, and defensive/offensive security tooling of an isolated Kali Linux workstation (`<kali-vm>`) running on the internal Proxmox VE hypervisor.
