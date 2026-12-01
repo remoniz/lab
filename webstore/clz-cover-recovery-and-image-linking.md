@@ -149,8 +149,8 @@ Searching tens of thousands of image files over SMB from a Windows workstation i
 ---
 
 ## 6. Next Steps & Open Engineering Investigations
-- **Catalog Count Reconciliation (~27,000+ Source Rows vs. 26,276 Active WooCommerce Products):**
-  - **Problem Statement:** My initial bulk import job reported processing ~27,000+ rows from the source catalog export, while WooCommerce currently reflects **26,276** published products with `0` remaining drafts.
+- **Catalog Count Reconciliation (~27,185 Source Rows vs. 26,276 Active WooCommerce Products):**
+  - **Problem Statement:** My initial bulk import job reported processing 27,185 rows from the source catalog export, while WooCommerce currently reflects **26,276** published products with `0` remaining drafts.
   - **Planned Audit Steps:**
     1. Reconcile exact row counts from the source CSV/XML export against all WordPress post statuses (`publish`, `draft`, `pending`, `private`, and `trash`) via WP-CLI.
     2. Audit WP All Import's execution tables (`wp_pmxi_imports` and `wp_pmxi_posts`) to determine whether duplicate catalog IDs (`_sku`) from multi-copy/multi-grade entries were merged in-place during import.
