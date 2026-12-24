@@ -61,3 +61,4 @@ Operational maintenance log, security incident documentation, and planned harden
 - [ ] Install *WP All Import - Product Import for WooCommerce* companion plugin and run the 938-comic CLZ CSV import
 - [ ] Install ClamAV on both the webstore VM and AI VM and schedule weekly scans as defense-in-depth
 - [ ] Update root `README.md` and commit sanitized docs to GitHub
+- [ ] Install Ansible on the AI VM and configure a weekly cron-scheduled playbook for automated Linux updates
