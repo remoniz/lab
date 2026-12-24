@@ -153,6 +153,6 @@ Verified `/var/www/html/.htaccess` contains no conflicting `301` redirects that 
 
 To validate end-to-end account creation, role assignment, and session persistence after the database schema repair:
 
-1. **Dummy Account Creation:** Created a dedicated non-admin test customer account (`<TEST_USER_1>`) alongside test user <TEST_USER_2> and verified `Users > All Users` updated to `All (4)` with valid `Customer` roles.
+1. **Dummy Account Creation:** Created a dedicated non-admin test customer account (`<TEST_USER_1>`) alongside test user `<TEST_USER_2>` and verified `Users > All Users` updated to `All (4)` with valid `Customer` roles.
 2. **Frontend Authentication & Persistence Test:** Authenticated via `/my-account/` in Firefox, updated **Account details** (Display Name) and **Billing address** fields, and confirmed green confirmation banners, persistent values across dashboard tabs, and an updated timestamp in **Last Login**.
 3. **Final Hygiene:** Confirmed `~/wp_backup_schema_fix.sql` was deleted from the VM home directory.

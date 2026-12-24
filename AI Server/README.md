@@ -1,6 +1,6 @@
 # Local AI Inference & Automation Node (`<ai-vm>`)
 
-> **Live Baseline Snapshot:** Auto-generated via centralized GitOps telemetry on `2026-12-01 17:18 UTC`
+> **Live Baseline Snapshot:** Auto-generated via centralized GitOps telemetry on `2026-12-24 17:40 UTC`
 
 ## Executive Overview & Operational Role
 This directory documents the infrastructure baseline, local Large Language Model (LLM) inference stack, workflow automation services, and GitOps automation controller (`<ai-vm>`) running on the internal Proxmox VE hypervisor.
@@ -9,7 +9,7 @@ This directory documents the infrastructure baseline, local Large Language Model
 
 ## System & AI Stack Baseline (Auto-Audited)
 * **Operating System:** `Ubuntu 26.04.1 LTS` (Ubuntu Pro **Expanded Security Maintenance (ESM)** enabled)
-* **Active Kernel:** `7.0.0-44-generic`
+* **Active Kernel:** `7.0.0-56-generic`
 * **Ollama Inference Engine:** `v0.40.19` (`ollama.service` — `active`)
 * **Loaded Local Models:**
   * `llama3.1:latest (4.9 GB)`

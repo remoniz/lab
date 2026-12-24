@@ -1,6 +1,6 @@
 # Production E-Commerce Storefront & Catalog Node (`<webstore-vm>`)
 
-> **Live Baseline Snapshot:** Auto-generated via LAN SSH telemetry on `2026-12-01 17:18 UTC`
+> **Live Baseline Snapshot:** Auto-generated via LAN SSH telemetry on `2026-12-24 17:40 UTC`
 
 ## Executive Overview & Operational Role
 This directory documents the infrastructure baseline, patch management, and high-volume catalog operations of the self-hosted WordPress/WooCommerce storefront (`<webstore-vm>`) running on the internal Proxmox VE hypervisor for **C&M Merchandise**.
@@ -9,8 +9,9 @@ This directory documents the infrastructure baseline, patch management, and high
 
 ## System & Service Baseline (Auto-Audited)
 * **Operating System:** `Ubuntu 26.04.1 LTS` (Ubuntu Pro **Expanded Security Maintenance (ESM) for Applications** enabled)
-* **Active Kernel:** `7.0.0-44-generic`
-* **Web Server:** Apache (`apache2.service` — `active`)
+* **Active Kernel:** `7.0.0-56-generic`
+* **Web Server:** Apache (`apache2.service` — `inactive
+inactive`)
 * **Database Engine:** MariaDB (`mariadb.service` — `active`)
 * **Remote Administration:** OpenSSH (`ssh.service` — `active`), restricted strictly to internal LAN management traffic.
 * **Session Resilience:** Configured with `tmux` for disconnect-resistant administrative sessions.

@@ -1,0 +1,63 @@
+# Maintenance Log & Security Incident Report
+
+Operational maintenance log, security incident documentation, and planned hardening steps for the self-hosted **Proxmox VE** homelab and pre-launch **WordPress / WooCommerce** storefront.
+
+> **OPSEC Notice:** All internal IP addresses, server hostnames, database credentials, and local usernames are scrubbed prior to publication. Only the offending external IP address and related threat-actor Indicators of Compromise (IOCs) are retained for defensive reference.
+
+---
+
+## Security Incident Report — December 20, 2026
+
+* **Status:** Contained, eradicated, and hardened (webstore intentionally kept offline pending Cloudflare Tunnel cutover).
+* **Business Impact:** **Non-consequential / No customer PII exposure.** The storefront is pre-launch with zero real customer records, orders, or payment data.
+* **Root Cause:** Publicly exposed `/phpmyadmin/` endpoint on port `443` allowed an external actor to authenticate directly into the MariaDB database and execute SQL queries.
+* **Host Integrity:** WordPress core checksums verified clean (`wp core verify-checksums --skip-plugins`). Root SSH keys (`/root/.ssh/authorized_keys`) on both the webstore VM and AI VM remained untouched.
+
+### Indicators of Compromise (IOCs)
+
+| Field | Value |
+| --- | --- |
+| **Source IP** | `222.94.17.159` |
+| **Geolocation / Network** | Nanjing, Jiangsu, China — Chinanet / Chinanet JS (`AS4134 CHINANET BACKBONE`) |
+| **User-Agents** | `Mozilla/5.0 (ARTEX)`, `python-requests/2.32.5`, `curl/8.22.0` |
+| **Database Artifacts** | Rogue admin account `artexsupport` (`ID 900001`), 3 additional unauthorized admin accounts (`wp_support_9x`, `wpsupport_x2`, `wpapp_x9417`), and malicious `wp_snippets` dropper (`id = 5`, `arc9445 probe`) |
+| **Disk Artifacts** | `arx-probe/arx-probe.php`, `arx-shell.php`, `arc9445_x.php` |
+| **Redis Artifact** | Test key `arxkey` |
+
+### Timeline (Dec 20, 2026 — UTC)
+
+1. **`12:18:04`** — `222.94.17.159` accessed `/phpmyadmin/index.php` and authenticated (`POST` → `302`).
+2. **`12:18:43`** — Inserted rogue administrator account (`artexsupport`) and malicious PHP Code Snippet (`arc9445 probe`, `wp_snippets` `id = 5`) via SQL in phpMyAdmin.
+3. **`12:32:49`** — Code snippet dropped webshell scripts (`arx-probe.php`, `arx-shell.php`) to disk.
+4. **`12:34:19`** — Post-exploitation reconnaissance read `wp-config.php` database configuration values.
+
+### Remediation Completed (December 24, 2026)
+
+* Quarantined all malicious webshell files outside the web root (`/root/quarantine/`).
+* Deleted malicious snippet (`wp_snippets` `id = 5`) and removed all 4 unauthorized administrator accounts.
+* Shuffled WordPress security salts in `wp-config.php` and locked permissions (`640 root:www-data`).
+* Rotated MariaDB application password and primary WordPress administrator password.
+* Verified WordPress core integrity (`wp core verify-checksums --skip-plugins`) — clean.
+* Disabled public `/phpmyadmin/` access in Apache (`a2disconf phpmyadmin`).
+* Hardened local Redis (`/etc/redis/redis.conf`) by disabling `CONFIG`, `FLUSHALL`, `FLUSHDB`, and `SHUTDOWN` via `rename-command` and removed test key `arxkey`.
+* Updated both the webstore VM and AI VM onto Ubuntu kernel `7.0.0-56-generic`.
+* Verified AI VM listening ports (`ss -tulpn`) and SSH keys — clean, no compromise detected.
+
+---
+
+## Planned Ingress, Security & Shipping Policy
+
+* **Cloudflare Tunnel Cutover:** Deploy `cloudflared`, migrate DNS from No-IP to Cloudflare, and close inbound ports `80`/`443` on the edge router before starting Apache.
+* **Cloudflare WAF Geo-Challenge:** Add a free Cloudflare WAF custom rule to issue a Managed Challenge (or block) for traffic originating **outside North America (United States, Canada, and Mexico)** to cut off overseas automated scanners such as `AS4134`.
+* **Shipping Scope Policy (Pre-Launch):** Restrict storefront shipping strictly to the **United States** (with **Canada and Mexico** optional once accurate live postage rates are configured in WooCommerce). No overseas/ocean-freight shipping is offered in order to protect collectible comic books from water and transit damage.
+
+---
+
+## Maintenance Backlog
+
+- [ ] Complete Cloudflare Tunnel cutover and close inbound ports `80`/`443`
+- [ ] Configure Cloudflare WAF geo-challenge rule for traffic outside US, Canada, and Mexico
+- [ ] Fix missing MariaDB primary keys on `wp_termmeta`, `wp_term_relationships`, and `wp_options`
+- [ ] Install *WP All Import - Product Import for WooCommerce* companion plugin and run the 938-comic CLZ CSV import
+- [ ] Review and add periodic (nightly/weekly) ClamAV scan on web root as defense-in-depth
+- [ ] Update root `README.md` and commit sanitized docs to GitHub
