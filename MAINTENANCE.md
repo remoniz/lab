@@ -59,5 +59,5 @@ Operational maintenance log, security incident documentation, and planned harden
 - [ ] Configure Cloudflare WAF geo-challenge rule for traffic outside US, Canada, and Mexico
 - [ ] Fix missing MariaDB primary keys on `wp_termmeta`, `wp_term_relationships`, and `wp_options`
 - [ ] Install *WP All Import - Product Import for WooCommerce* companion plugin and run the 938-comic CLZ CSV import
-- [ ] Review and add periodic (nightly/weekly) ClamAV scan on web root as defense-in-depth
+- [ ] Install ClamAV on both the webstore VM and AI VM and schedule weekly scans as defense-in-depth
 - [ ] Update root `README.md` and commit sanitized docs to GitHub
