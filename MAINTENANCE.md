@@ -72,3 +72,13 @@ Operational maintenance log, security incident documentation, and planned harden
 | Date | AI VM | Webstore VM | Status |
 | :--- | :--- | :--- | :--- |
 | 2026-12-24 (Baseline) | 1,043 files, 0 infected (27s) | 286,432 files, 0 infected (91m 2s) | Clean |
+
+### 2026-12-24 — Cloudflare Tunnel Migration, WAF Hardening & KeePass Pairing
+- Migrated `candmmerchandise.com` and `www.candmmerchandise.com` to a Cloudflare Tunnel (`<TUNNEL_ID>.cfargotunnel.com`).
+- Deleted legacy `A` records exposing the origin IP; retained `MX` and `TXT` records.
+- Closed inbound TCP ports `80` and `443` on the eero router.
+- Commented out port `80` HTTPS rewrite rules in `/etc/apache2/sites-available/wordpress.conf` to resolve `ERR_TOO_MANY_REDIRECTS` and restore `200 OK` responses on `http://localhost:80`.
+- Deployed Cloudflare Managed Challenge custom rule (`Protect WP Login`) for `/wp-login.php` across all IPs (fixed doubled expression typo) and enabled Bot Fight Mode.
+- Verified KeePass 2.62 x64 integration in Chrome via `KeePassRPC.plgx` and the Kee extension; fixed URL matching and stray apostrophe in username.
+- Installed WooCommerce Shipping; WooCommerce background database update in progress.
+- Deactivated plugins under review: `Media Sync Pro` (candidate for removal) and `Product Visibility by User Role for WooCommerce`.

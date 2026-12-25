@@ -1,6 +1,6 @@
 # Homelab & Infrastructure Runbooks
 
-> **Repository Status:** Live multi-node telemetry synchronized on `2026-12-24 20:50 UTC`
+> **Repository Status:** Live multi-node telemetry synchronized on `2026-12-25 02:15 UTC`
 
 Technical documentation, security patch logs, SQL maintenance runbooks, and systems administration workflows covering Proxmox VE virtualization, Ubuntu Pro LTS / Kali Linux administration, local LLM automation, and high-volume WooCommerce catalog operations.
 
@@ -21,6 +21,7 @@ Self-hosted WordPress/WooCommerce storefront managing 27,185+ comic book SKUs fo
 * **Node Overview & Live Baseline:** [`webstore/README.md`](./webstore/README.md)
 * **Master Catalog Import Completion & Security Patch Audit (`<webstore-vm>`):** [`webstore/2026-11-28-catalog-import-and-patch-audit.md`](./webstore/2026-11-28-catalog-import-and-patch-audit.md)
 * **Engineering Runbook: Automated Comic Cover Recovery & WP-CLI Bulk Image Linking:** [`webstore/2026-12-01-clz-cover-recovery-and-image-linking.md`](./webstore/2026-12-01-clz-cover-recovery-and-image-linking.md)
+* **Cloudflare Tunnel Setup & WAF Hardening (`candmmerchandise.com`):** [`webstore/2026-12-24-cloudflare-tunnel-and-waf.md`](./webstore/2026-12-24-cloudflare-tunnel-and-waf.md)
 * **Terminal Session Persistence with `tmux` (`<webstore-vm>`):** [`webstore/tmux-session-persistence.md`](./webstore/tmux-session-persistence.md)
 * **Runbook: WooCommerce REST API Header Auth & n8n + Ollama Staging Pipeline:** [`webstore/woocommerce-rest-api-header-auth-pipeline.md`](./webstore/woocommerce-rest-api-header-auth-pipeline.md)
 
