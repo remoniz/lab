@@ -55,8 +55,9 @@ Operational maintenance log, security incident documentation, and planned harden
 
 ## Maintenance Backlog
 
-- [ ] Complete Cloudflare Tunnel cutover and close inbound ports `80`/`443`
-- [ ] Configure Cloudflare WAF geo-challenge rule for traffic outside US, Canada, and Mexico *(Optional — `Protect WP Login` currently applies Managed Challenge to all IPs)*
+- [x] Complete Cloudflare Tunnel cutover and close inbound ports `80`/`443`
+  - *Completed: Dec 24, 2026 — 8:37 PM EST*
+- [x] Configure Cloudflare WAF geo-challenge rule for traffic outside US, Canada, and Mexico *(Optional — `Protect WP Login` currently applies Managed Challenge to all IPs)*
 - [ ] Fix missing MariaDB primary keys on `wp_termmeta`, `wp_term_relationships`, and `wp_options`
 - [ ] Install *WP All Import - Product Import for WooCommerce* companion plugin and run the 938-comic CLZ CSV import
 - [x] Install ClamAV on both the webstore VM and AI VM and schedule weekly scans as defense-in-depth
