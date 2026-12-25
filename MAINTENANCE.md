@@ -56,7 +56,7 @@ Operational maintenance log, security incident documentation, and planned harden
 ## Maintenance Backlog
 
 - [ ] Complete Cloudflare Tunnel cutover and close inbound ports `80`/`443`
-- [ ] Configure Cloudflare WAF geo-challenge rule for traffic outside US, Canada, and Mexico
+- [ ] Configure Cloudflare WAF geo-challenge rule for traffic outside US, Canada, and Mexico *(Optional — `Protect WP Login` currently applies Managed Challenge to all IPs)*
 - [ ] Fix missing MariaDB primary keys on `wp_termmeta`, `wp_term_relationships`, and `wp_options`
 - [ ] Install *WP All Import - Product Import for WooCommerce* companion plugin and run the 938-comic CLZ CSV import
 - [x] Install ClamAV on both the webstore VM and AI VM and schedule weekly scans as defense-in-depth
@@ -64,7 +64,8 @@ Operational maintenance log, security incident documentation, and planned harden
     - *Completed: Dec 24, 2026 — 1:18 PM EST* (`1,043 files scanned, 0 infected, 27s`)
   - [x] **Webstore VM**: Installed ClamAV 1.5.5, configured Sunday 3:00 AM cron job, baseline scan clean
     - *Completed: Dec 24, 2026 — 7:54 PM UTC* (`286,432 files scanned, 0 infected, 91m 2s`)
-- [ ] Update root `README.md` and commit sanitized docs to GitHub
+- [x] Update root `README.md` and commit sanitized docs to GitHub
+  - *Completed: Dec 24, 2026 — 8:37 PM EST*
 - [ ] Install Ansible on the AI VM and configure a weekly cron-scheduled playbook for automated Linux updates
 
 ## Weekly ClamAV Scan Log
